@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { readJson, validateEntryFields, validateTags } from "@/lib/api";
+import {
+  PUBLIC_USER,
+  parseLimit,
+  readJson,
+  validateEntryFields,
+  validateTags,
+} from "@/lib/api";
 import type { CreateEntryInput } from "@/types";
 
 export async function GET(request: NextRequest) {
@@ -11,12 +17,12 @@ export async function GET(request: NextRequest) {
   }
 
   const { searchParams } = request.nextUrl;
-  const limit = Math.min(Number(searchParams.get("limit") ?? "20"), 50);
+  const limit = parseLimit(searchParams.get("limit"));
   const cursor = searchParams.get("cursor");
 
   const entries = await db.entry.findMany({
     where: { userId: session.user.id },
-    include: { tags: { include: { tag: true } }, user: true },
+    include: { tags: { include: { tag: true } }, user: { select: PUBLIC_USER } },
     orderBy: { createdAt: "desc" },
     take: limit + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -73,7 +79,7 @@ export async function POST(request: NextRequest) {
         create: tagConnections.map((tag: { id: string }) => ({ tagId: tag.id })),
       },
     },
-    include: { tags: { include: { tag: true } }, user: true },
+    include: { tags: { include: { tag: true } }, user: { select: PUBLIC_USER } },
   });
 
   return NextResponse.json(entry, { status: 201 });

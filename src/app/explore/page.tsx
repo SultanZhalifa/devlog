@@ -1,3 +1,4 @@
+import { PUBLIC_ENTRY, PUBLIC_USER } from "@/lib/api";
 import { db } from "@/lib/db";
 import Link from "next/link";
 import { EntryList } from "@/components/entries/EntryList";
@@ -14,13 +15,14 @@ export const metadata: Metadata = { title: "Explore" };
 export default async function ExplorePage() {
   const [recentPublicEntries, trendingTags, featuredUsers] = await Promise.all([
     db.entry.findMany({
-      where: { isPublic: true },
-      include: { tags: { include: { tag: true } }, user: true },
+      where: PUBLIC_ENTRY,
+      include: { tags: { include: { tag: true } }, user: { select: PUBLIC_USER } },
       orderBy: { createdAt: "desc" },
       take: LIMITS.EXPLORE_ENTRIES,
     }),
     db.tag.findMany({
-      include: { _count: { select: { entries: true } } },
+      where: { entries: { some: { entry: PUBLIC_ENTRY } } },
+      include: { _count: { select: { entries: { where: { entry: PUBLIC_ENTRY } } } } },
       orderBy: { entries: { _count: "desc" } },
       take: LIMITS.TRENDING_TAGS,
     }),
@@ -60,7 +62,7 @@ export default async function ExplorePage() {
           />
         </div>
 
-        <aside className="space-y-6 animate-fade-in" style={{ animationDelay: "100ms" }}>
+        <aside className="animate-fade-in space-y-6" style={{ animationDelay: "100ms" }}>
           <Card padding="md">
             <h2 className="mb-3 text-sm font-semibold text-stone-700 dark:text-stone-300">
               Trending tags
@@ -84,11 +86,7 @@ export default async function ExplorePage() {
                     href={`/${user.username}`}
                     className="flex items-center gap-3 transition-opacity hover:opacity-80"
                   >
-                    <UserAvatar
-                      src={user.avatar}
-                      name={user.name}
-                      size="md"
-                    />
+                    <UserAvatar src={user.avatar} name={user.name} size="md" />
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-stone-800 dark:text-stone-200">
                         {user.name}

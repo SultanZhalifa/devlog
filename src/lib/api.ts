@@ -1,6 +1,23 @@
 import { NextResponse } from "next/server";
 import { CONTENT } from "@/lib/constants";
 
+/** The only user fields other people may see next to an entry. */
+export const PUBLIC_USER = {
+  id: true,
+  username: true,
+  name: true,
+  avatar: true,
+} as const;
+
+/** Entries anyone may read: marked public, and written by someone with a public profile. */
+export const PUBLIC_ENTRY = { isPublic: true, user: { isPublic: true } } as const;
+
+/** Page size from the query string, kept between 1 and 50. */
+export function parseLimit(value: string | null): number {
+  const n = Math.trunc(Number(value ?? 20));
+  return Number.isFinite(n) ? Math.min(Math.max(n, 1), 50) : 20;
+}
+
 export function validateTags(tagNames: unknown): NextResponse | null {
   if (tagNames === undefined) return null;
   if (!Array.isArray(tagNames) || tagNames.length > CONTENT.TAG_MAX_COUNT) {

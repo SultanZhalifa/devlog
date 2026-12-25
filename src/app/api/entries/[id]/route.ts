@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { readJson, validateEntryFields, validateTags } from "@/lib/api";
+import { PUBLIC_USER, readJson, validateEntryFields, validateTags } from "@/lib/api";
 import type { UpdateEntryInput } from "@/types";
 
 type Params = Promise<{ id: string }>;
@@ -12,15 +12,16 @@ export async function GET(_req: NextRequest, { params }: { params: Params }) {
 
   const entry = await db.entry.findUnique({
     where: { id },
-    include: { tags: { include: { tag: true } }, user: true },
+    include: {
+      tags: { include: { tag: true } },
+      user: { select: { ...PUBLIC_USER, isPublic: true } },
+    },
   });
 
-  if (!entry) {
+  // A private entry looks the same as a missing one, so ids can't be probed.
+  const isOwner = !!entry && entry.userId === session?.user?.id;
+  if (!entry || (!isOwner && !(entry.isPublic && entry.user.isPublic))) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
-  }
-
-  if (!entry.isPublic && entry.userId !== session?.user?.id) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   return NextResponse.json(entry);
@@ -75,7 +76,7 @@ export async function PUT(request: NextRequest, { params }: { params: Params }) 
           }
         : {}),
     },
-    include: { tags: { include: { tag: true } }, user: true },
+    include: { tags: { include: { tag: true } }, user: { select: PUBLIC_USER } },
   });
 
   return NextResponse.json(updated);

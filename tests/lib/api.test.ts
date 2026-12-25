@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { validateEntryFields, validateProfileFields } from "@/lib/api";
+import {
+  PUBLIC_USER,
+  parseLimit,
+  validateEntryFields,
+  validateProfileFields,
+} from "@/lib/api";
 import { CONTENT } from "@/lib/constants";
 
 const status = (r: Response | null) => r?.status ?? 200;
@@ -44,4 +49,20 @@ describe("validateProfileFields", () => {
   it("rejects a non-boolean isPublic", () => {
     expect(status(validateProfileFields({ isPublic: "false" }))).toBe(400);
   });
+});
+
+describe("parseLimit", () => {
+  it.each([
+    [null, 20],
+    ["10", 10],
+    ["500", 50],
+    ["-5", 1],
+    ["abc", 20],
+  ])("turns %j into %i", (value, expected) => {
+    expect(parseLimit(value)).toBe(expected);
+  });
+});
+
+it("never exposes the GitHub id of an entry's author", () => {
+  expect(Object.keys(PUBLIC_USER).sort()).toEqual(["avatar", "id", "name", "username"]);
 });
