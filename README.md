@@ -6,7 +6,7 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Supabase-336791?logo=postgresql&logoColor=white)](https://supabase.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=flat)](LICENSE)
 
-A developer progress-tracking platform — log what you learn and build daily, visualize your streaks like GitHub contributions, and optionally share your journey publicly.
+A daily log for developers. Write down what you learned or built, see your streak as a heatmap, and make entries public if you want to.
 
 **Live demo:** [devlog-sultanzhalifa.vercel.app](https://devlog-sultanzhalifa.vercel.app)
 
@@ -14,15 +14,15 @@ A developer progress-tracking platform — log what you learn and build daily, v
 
 ## Features
 
-- **GitHub OAuth** — one-click sign in, no password needed
-- **Daily entries** — write what you learned, built, or fixed; tag by technology
-- **Mood tracking** — rate how the day felt (1–5 scale)
-- **Streak calendar** — GitHub-style contribution heatmap showing your daily logging streak
-- **Analytics dashboard** — entries-per-week line chart, top tags bar chart, streak stats
-- **Public profiles** — shareable `/:username` page with public entries and stats
-- **Explore feed** — discover what other developers are learning, trending tags
-- **Dark mode** — respects `prefers-color-scheme`
-- **Fully responsive** — works on mobile and desktop
+- **GitHub OAuth**: one-click sign in, no password needed
+- **Daily entries**: write what you learned, built, or fixed; tag by technology
+- **Mood tracking**: rate how the day felt (1–5 scale)
+- **Streak calendar**: GitHub-style contribution heatmap showing your daily logging streak
+- **Analytics dashboard**: entries-per-week line chart, top tags bar chart, streak stats
+- **Public profiles**: shareable `/:username` page with public entries and stats
+- **Explore feed**: discover what other developers are learning, trending tags
+- **Dark mode**: respects `prefers-color-scheme`
+- **Fully responsive**: works on mobile and desktop
 
 ---
 
@@ -34,7 +34,7 @@ A developer progress-tracking platform — log what you learn and build daily, v
 | Language | TypeScript 5 |
 | ORM | Prisma 7 |
 | Database | PostgreSQL (Supabase) |
-| Auth | Auth.js v5 (NextAuth) — GitHub OAuth |
+| Auth | Auth.js v5 (NextAuth), GitHub OAuth |
 | UI | Tailwind CSS v4 + shadcn/ui |
 | Charts | Recharts |
 | Testing | Vitest + React Testing Library |
@@ -102,8 +102,8 @@ cd devlog
 npm install
 
 # Copy and fill in env vars
-cp .env.example .env.local
-# Edit .env.local with your DATABASE_URL, NEXTAUTH_SECRET, GITHUB_ID, GITHUB_SECRET
+cp .env.example .env
+# Fill in DATABASE_URL, AUTH_SECRET, GITHUB_ID and GITHUB_SECRET (Prisma only reads .env)
 
 # Run database migrations
 npx prisma migrate dev
@@ -129,6 +129,15 @@ npm test             # Vitest unit tests
 
 ---
 
+## Privacy and security
+
+- A public entry is only shown while its author's profile is public too.
+- API responses carry an author's name, username and avatar, never the GitHub id.
+- Tags that appear only in private entries are not listed anywhere public.
+- Private and missing entries both answer 404.
+
+---
+
 ## Tests
 
 ```bash
@@ -137,8 +146,9 @@ npm test
 
 The test suite covers:
 
-- **`calculateStreak`** — 8 cases: empty, single day, consecutive days, gaps, deduplication, stale entries
-- **`EntryCard`** — renders content, tags, and conditional user info correctly
+- **`calculateStreak`**: 8 cases: empty, single day, consecutive days, gaps, deduplication, stale entries
+- **API validation**: entry and profile fields, page size, and which author fields are public
+- **`EntryCard`**: renders content, tags, and conditional user info correctly
 
 ---
 
@@ -173,11 +183,6 @@ devlog/
 │   │       ├── tags/             # GET trending tags
 │   │       └── analytics/        # GET user analytics
 │   ├── components/
-│   │   ├── Navbar.tsx
-│   │   ├── EntryCard.tsx
-│   │   ├── TagBadge.tsx
-│   │   ├── StreakCalendar.tsx
-│   │   └── AnalyticsCharts.tsx
 │   ├── lib/
 │   │   ├── db.ts                 # Prisma client singleton
 │   │   ├── auth.ts               # NextAuth config
@@ -194,4 +199,4 @@ devlog/
 
 ## License
 
-[MIT](LICENSE) — Sultan Zhalifunnas Musyaffa
+[MIT](LICENSE), Sultan Zhalifunnas Musyaffa
